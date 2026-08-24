@@ -1,0 +1,830 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config/site.config";
+import { allaTjanster, tjansterPerKategori } from "../lib/tjanster";
+import { formatPrice, formatDuration } from "../lib/format";
+import PageHero from "../components/PageHero.astro";
+import Button from "../components/Button.astro";
+import Icon from "../components/Icon.astro";
+import OpeningHours from "../components/OpeningHours.astro";
+
+const seo = siteConfig.seo.pages.boka;
+const { booking: text, labels } = siteConfig.content;
+const { contact, booking, openingHours } = siteConfig;
+
+const kategorier = tjansterPerKategori();
+
+/* Allt bokningen behöver veta läggs i sidan som data i stället för att
+   hämtas. Sajten har ingen databas, så tiderna räknas fram ur öppettiderna
+   direkt i besökarens webbläsare. */
+const bokningsdata = {
+  schema: openingHours,
+  installningar: {
+    intervall: booking.slotIntervalMinutes,
+    minFramforhallning: booking.minLeadTimeHours,
+    fonster: booking.bookingWindowDays,
+  },
+  tjanster: allaTjanster().map((t) => ({
+    id: t.id,
+    namn: t.name,
+    pris: t.price,
+    langd: t.duration,
+  })),
+  salong: {
+    adress: `${contact.street}, ${contact.postalCode} ${contact.city}`,
+    telefon: contact.phone,
+    telefonHref: contact.phoneHref,
+  },
+};
+
+const steg = [
+  { nummer: 1, namn: "Tjänst" },
+  { nummer: 2, namn: "Tid" },
+  { nummer: 3, namn: "Uppgifter" },
+];
+
+const faltStil =
+  "w-full rounded-xl border border-line bg-canvas px-4 py-3.5 text-ink " +
+  "transition-colors duration-300 placeholder:text-muted/70 " +
+  "focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-accent-strong focus-visible:outline-offset-2";
+const etikettStil = "mb-2 block text-sm font-semibold";
+---
+
+<BaseLayout title={seo.title} description={seo.description}>
+  <PageHero eyebrow={text.eyebrow} title={text.title} intro={text.intro} />
+
+  <script type="application/json" id="bokningsdata" is:inline set:html={JSON.stringify(bokningsdata)} />
+
+  <noscript>
+    <div class="container-page mt-10">
+      <div class="rounded-2xl border border-accent/45 bg-surface p-8">
+        <h2 style="font-size:var(--text-h3)">Bokningen behöver JavaScript</h2>
+        <p class="mt-3 max-w-lg leading-relaxed text-muted">
+          Tidsvalet räknas fram i din webbläsare och behöver JavaScript påslaget.
+          Ring oss under öppettid så bokar vi åt dig – det går lika fort.
+        </p>
+        <a
+          href={`tel:${contact.phoneHref}`}
+          class="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-semibold text-canvas"
+        >
+          Ring {contact.phone}
+        </a>
+      </div>
+    </div>
+  </noscript>
+
+  <section class="container-page py-10 md:py-14">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- min-w-0 krävs: utan den vägrar rutnätscellen krympa, och den
+           sidledes dagremsan breddar hela sidan i stället för att rulla. -->
+      <div class="min-w-0 lg:col-span-8">
+        <!-- ==================== Stegindikator ==================== -->
+        <ol id="stegrad" class="mb-9 flex flex-wrap gap-x-2 gap-y-3" aria-label="Steg i bokningen">
+          {
+            steg.map((s) => (
+              <li class="flex items-center gap-2" data-stegprick={s.nummer}>
+                <span
+                  class="flex size-8 items-center justify-center rounded-full border border-line text-sm font-semibold text-muted transition-colors duration-300 data-[aktiv]:border-ink data-[aktiv]:bg-ink data-[aktiv]:text-canvas data-[klar]:border-accent data-[klar]:bg-accent/15 data-[klar]:text-accent-strong"
+                  data-stegsiffra
+                >
+                  {s.nummer}
+                </span>
+                <span
+                  class="text-sm text-muted data-[aktiv]:font-semibold data-[aktiv]:text-ink"
+                  data-stegnamn
+                >
+                  {s.namn}
+                </span>
+                {s.nummer < steg.length && (
+                  <span class="mx-1 hidden h-px w-6 bg-line sm:block" aria-hidden="true" />
+                )}
+              </li>
+            ))
+          }
+        </ol>
+
+        <form id="bokningsflode" novalidate>
+          <!-- Dolt fält som bara robotar fyller i -->
+          <div hidden aria-hidden="true">
+            <label for="webbplats">Lämna tomt</label>
+            <input id="webbplats" name="webbplats" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <!-- ==================== Steg 1: tjänst ==================== -->
+          <fieldset data-steg="1">
+            <!-- PLATSHÅLLARE: bekräfta med kund --> Priser och tider är inte bekräftade.
+            <legend style="font-size:var(--text-h3)" class="mb-6">Vad vill du boka?</legend>
+
+            <div class="flex flex-col gap-8">
+              {
+                kategorier.map((kategori) => (
+                  <div>
+                    <h2 class="eyebrow mb-3">{kategori.namn}</h2>
+                    <div class="grid gap-px overflow-hidden rounded-xl bg-line sm:grid-cols-2">
+                      {kategori.tjanster.map((tjanst) => (
+                        <label class="group flex min-h-16 cursor-pointer items-start gap-3 bg-surface p-5 transition-colors duration-300 hover:bg-canvas has-checked:bg-canvas has-checked:ring-2 has-checked:ring-accent has-checked:ring-inset">
+                          <input
+                            type="radio"
+                            name="tjanst"
+                            value={tjanst.id}
+                            class="mt-1 size-5 shrink-0 accent-[var(--color-ink)]"
+                          />
+                          <span class="flex-1">
+                            <span class="block font-semibold">{tjanst.name}</span>
+                            <span class="mt-1 block text-sm text-muted">
+                              {formatDuration(tjanst.duration)} · {formatPrice(tjanst.price)}
+                            </span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <!-- ==================== Steg 2: dag och tid ==================== -->
+          <fieldset data-steg="2" hidden>
+            <legend style="font-size:var(--text-h3)" class="mb-6">När passar det?</legend>
+
+            <!-- Dagarna ligger i en rad som går att svepa i sidled på mobil.
+                 Stängda dagar finns inte med alls, så söndagar syns aldrig. -->
+            <div class="flex items-center justify-between gap-4">
+              <p data-manadstext class="text-sm font-semibold" aria-live="polite"></p>
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  data-rulla="-1"
+                  class="flex size-11 items-center justify-center rounded-full border border-line transition-colors duration-300 hover:border-ink disabled:opacity-35"
+                  aria-label="Visa tidigare dagar"
+                >
+                  <Icon name="arrow" size={16} class="rotate-180" />
+                </button>
+                <button
+                  type="button"
+                  data-rulla="1"
+                  class="flex size-11 items-center justify-center rounded-full border border-line transition-colors duration-300 hover:border-ink disabled:opacity-35"
+                  aria-label="Visa senare dagar"
+                >
+                  <Icon name="arrow" size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div
+              data-dagar
+              class="mt-4 flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              role="group"
+              aria-label="Välj dag"
+            >
+            </div>
+
+            <div class="mt-8">
+              <h2 data-tidsrubrik class="mb-4 text-lg font-semibold">Välj en tid</h2>
+              <div data-tider class="flex flex-wrap gap-2" role="group" aria-label="Välj tid"></div>
+              <p data-tidsbesked class="text-muted" aria-live="polite"></p>
+            </div>
+          </fieldset>
+
+          <!-- ==================== Steg 3: uppgifter ==================== -->
+          <fieldset data-steg="3" hidden>
+            <legend style="font-size:var(--text-h3)" class="mb-6">Dina uppgifter</legend>
+
+            <div class="flex flex-col gap-5">
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="namn" class={etikettStil}>
+                    Namn <span class="text-accent-strong">*</span>
+                  </label>
+                  <input
+                    id="namn"
+                    name="namn"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    enterkeyhint="next"
+                    class={faltStil}
+                    placeholder="För- och efternamn"
+                  />
+                </div>
+                <div>
+                  <label for="telefon" class={etikettStil}>
+                    Telefonnummer <span class="text-accent-strong">*</span>
+                  </label>
+                  <input
+                    id="telefon"
+                    name="telefon"
+                    type="tel"
+                    required
+                    autocomplete="tel"
+                    inputmode="tel"
+                    enterkeyhint="done"
+                    class={faltStil}
+                    placeholder="070-123 45 67"
+                  />
+                  <p class="mt-2 text-sm text-muted">
+                    Hit ringer vi om något behöver ändras.
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label for="meddelande" class={etikettStil}>Något vi bör veta? (frivilligt)</label>
+                <textarea
+                  id="meddelande"
+                  name="meddelande"
+                  rows="3"
+                  class={faltStil}
+                  placeholder="Till exempel om du vill göra en större förändring, eller har färgat håret nyligen."
+                ></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Felmeddelanden -->
+          <p
+            data-fel
+            class="mt-6 hidden rounded-xl border border-accent-strong/45 bg-accent/10 px-5 py-4 font-medium text-accent-strong"
+            role="alert"
+          >
+          </p>
+
+          <!-- ==================== Navigering ====================
+               På mobil ligger raden kvar längst ned i bild, så att nästa steg
+               alltid är ett tumtryck bort. -->
+          <div
+            class="sticky bottom-0 z-30 mt-9 -mx-5 flex flex-wrap items-center gap-3 border-t border-line bg-canvas/95 px-5 py-4 backdrop-blur-md md:-mx-10 md:px-10 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-7 lg:pb-0 lg:backdrop-blur-none"
+          >
+            <button
+              type="button"
+              data-tillbaka
+              hidden
+              class="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/25 px-6 font-semibold transition-colors duration-300 hover:border-ink"
+            >
+              Tillbaka
+            </button>
+
+            <!-- Kort sammanfattning som bara syns på mobil, där sidopanelen
+                 inte får plats. -->
+            <p data-mobilsammanfattning class="min-w-0 flex-1 text-sm text-muted lg:hidden" hidden></p>
+
+            <button
+              type="button"
+              data-nasta
+              class="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-ink px-7 font-semibold text-canvas transition-colors duration-300 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-40"
+              disabled
+            >
+              Nästa
+              <Icon name="arrow" size={17} />
+            </button>
+
+            <button
+              type="submit"
+              data-bekrafta
+              hidden
+              class="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-ink px-7 font-semibold text-canvas transition-colors duration-300 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <span data-bekraftatext>Boka tiden</span>
+              <Icon name="arrow" size={17} />
+            </button>
+          </div>
+        </form>
+
+        <!-- ==================== Bekräftelse ====================
+             Ersätter formuläret när bokningen är klar. -->
+        <div id="bekraftelse" class="scroll-mt-28" hidden>
+          <div class="rounded-2xl border border-accent/45 bg-surface p-8 md:p-10">
+            <span
+              class="flex size-14 items-center justify-center rounded-full bg-ink text-canvas"
+              aria-hidden="true"
+            >
+              <Icon name="check" size={26} />
+            </span>
+
+            <h2 style="font-size:var(--text-h2)" class="mt-6">Tiden är bokad</h2>
+            <p class="mt-4 max-w-lg leading-relaxed text-muted" data-bekraftelsetext></p>
+
+            <dl class="mt-8 flex flex-col gap-4 border-t border-line pt-8 text-[0.95rem]">
+              <div class="flex justify-between gap-4 border-b border-line pb-4">
+                <dt class="text-muted">Tjänst</dt>
+                <dd class="text-right font-semibold" data-kvitto="tjanst"></dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-line pb-4">
+                <dt class="text-muted">Tid</dt>
+                <dd class="text-right font-semibold" data-kvitto="tid"></dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-line pb-4">
+                <dt class="text-muted">Pris</dt>
+                <dd class="text-right font-semibold" data-kvitto="pris"></dd>
+              </div>
+              <div class="flex justify-between gap-4 border-b border-line pb-4">
+                <dt class="text-muted">Adress</dt>
+                <dd class="text-right font-semibold" data-kvitto="adress"></dd>
+              </div>
+              <div class="flex justify-between gap-4">
+                <dt class="text-muted">Referens</dt>
+                <dd class="text-right font-semibold tabular-nums" data-kvitto="referens"></dd>
+              </div>
+            </dl>
+
+            <div class="mt-9 flex flex-wrap gap-3 border-t border-line pt-7">
+              <Button href={siteConfig.googleMapsLink} icon="arrow" external>Vägbeskrivning</Button>
+              <Button href={`tel:${contact.phoneHref}`} variant="outline">
+                Ring {contact.phone}
+              </Button>
+            </div>
+
+            <p class="mt-6 text-sm leading-relaxed text-muted">
+              Behöver du ändra eller avboka – ring oss under öppettid, så flyttar vi tiden.
+            </p>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="/" class="link-underline inline-flex min-h-11 items-center font-semibold">
+              Till startsidan
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== Sammanfattning ==================== -->
+      <aside class="hidden lg:col-span-4 lg:block">
+        <div class="lg:sticky lg:top-28">
+          <div class="rounded-2xl border border-line bg-surface p-7">
+            <h2 class="eyebrow">Din bokning</h2>
+            <dl class="mt-5 flex flex-col gap-4 text-sm">
+              <div data-rad="tjanst" class="flex justify-between gap-4 border-b border-line pb-4">
+                <dt class="text-muted">Tjänst</dt>
+                <dd class="text-right font-semibold" data-varde>Inte vald</dd>
+              </div>
+              <div data-rad="tid" class="flex justify-between gap-4 border-b border-line pb-4">
+                <dt class="text-muted">Tid</dt>
+                <dd class="text-right font-semibold" data-varde>Inte vald</dd>
+              </div>
+              <div data-rad="pris" class="flex justify-between gap-4">
+                <dt class="text-muted">Pris</dt>
+                <dd class="text-right font-semibold" data-varde>–</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mt-6 rounded-2xl border border-line bg-surface p-7">
+            <Icon name="phone" size={22} class="text-accent-strong" />
+            <h2 class="mt-4 font-semibold">{text.phoneTitle}</h2>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{text.phoneText}</p>
+            <Button href={`tel:${contact.phoneHref}`} variant="outline" class="mt-5">
+              Ring {contact.phone}
+            </Button>
+          </div>
+
+          <div class="mt-6 rounded-2xl border border-line bg-surface p-7">
+            <h2 class="font-semibold">{labels.hoursTitle}</h2>
+            <OpeningHours class="mt-4" />
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    bokningsbaraDagar,
+    bokningsreferens,
+    langtDatum,
+    ledigaTider,
+    nyckelTillDatum,
+    type Veckoschema,
+  } from "../lib/boka";
+
+  interface Tjanst {
+    id: string;
+    namn: string;
+    pris: number;
+    langd: number;
+  }
+
+  interface Bokningsdata {
+    schema: Veckoschema;
+    installningar: { intervall: number; minFramforhallning: number; fonster: number };
+    tjanster: Tjanst[];
+    salong: { adress: string; telefon: string; telefonHref: string };
+  }
+
+  const dataRuta = document.getElementById("bokningsdata");
+  const form = document.getElementById("bokningsflode") as HTMLFormElement | null;
+  const bekraftelse = document.getElementById("bekraftelse");
+
+  if (dataRuta && form && bekraftelse) {
+    const data: Bokningsdata = JSON.parse(dataRuta.textContent ?? "{}");
+    const { schema, installningar, tjanster, salong } = data;
+
+    const q = <T extends Element>(v: string) => form.querySelector<T>(v)!;
+    const qa = <T extends Element>(v: string) => [...form.querySelectorAll<T>(v)];
+
+    const rutor = qa<HTMLFieldSetElement>("[data-steg]");
+    const knappTillbaka = q<HTMLButtonElement>("[data-tillbaka]");
+    const knappNasta = q<HTMLButtonElement>("[data-nasta]");
+    const knappBekrafta = q<HTMLButtonElement>("[data-bekrafta]");
+    const felruta = q<HTMLElement>("[data-fel]");
+    const dagRuta = q<HTMLElement>("[data-dagar]");
+    const tidRuta = q<HTMLElement>("[data-tider]");
+    const tidsbesked = q<HTMLElement>("[data-tidsbesked]");
+    const tidsrubrik = q<HTMLElement>("[data-tidsrubrik]");
+    const manadstext = q<HTMLElement>("[data-manadstext]");
+    const mobilsammanfattning = q<HTMLElement>("[data-mobilsammanfattning]");
+
+    const SISTA_STEG = 3;
+
+    const val: { tjanst: Tjanst | null; dag: string | null; tid: string | null } = {
+      tjanst: null,
+      dag: null,
+      tid: null,
+    };
+
+    /* Dagarna som går att boka. Räknas om varje gång tjänsten byts, eftersom
+       en längre behandling inte hinner bli klar lika sent på dagen. */
+    let dagar: string[] = [];
+    let dagFonster = 0;
+    const DAGAR_I_VYN = 14;
+
+    const kronor = (belopp: number) => `${new Intl.NumberFormat("sv-SE").format(belopp)} kr`;
+
+    /* --------------------------------------------------------- hjälpare */
+
+    const visaFel = (meddelande: string) => {
+      felruta.textContent = meddelande;
+      felruta.classList.toggle("hidden", !meddelande);
+    };
+
+    const sattSammanfattning = (rad: string, text: string) => {
+      const element = document.querySelector(`[data-rad="${rad}"] [data-varde]`);
+      if (element) element.textContent = text;
+    };
+
+    const uppdateraMobilrad = () => {
+      const delar: string[] = [];
+      if (val.tjanst) delar.push(val.tjanst.namn);
+      if (val.dag && val.tid) delar.push(`${langtDatum(nyckelTillDatum(val.dag))} ${val.tid}`);
+      else if (val.tjanst) delar.push(kronor(val.tjanst.pris));
+
+      mobilsammanfattning.textContent = delar.join(" · ");
+      mobilsammanfattning.hidden = delar.length === 0;
+    };
+
+    /* ----------------------------------------------------- stegväxling */
+
+    let steg = 1;
+
+    const farGaVidare = () => {
+      if (steg === 1) return Boolean(val.tjanst);
+      if (steg === 2) return Boolean(val.dag && val.tid);
+      return true;
+    };
+
+    const ritaSteg = ({ flyttaFokus = true } = {}) => {
+      rutor.forEach((ruta) => {
+        ruta.hidden = Number(ruta.dataset.steg) !== steg;
+      });
+
+      document.querySelectorAll<HTMLElement>("[data-stegprick]").forEach((prick) => {
+        const nummer = Number(prick.dataset.stegprick);
+        for (const el of prick.querySelectorAll<HTMLElement>("[data-stegsiffra], [data-stegnamn]")) {
+          el.toggleAttribute("data-aktiv", nummer === steg);
+          el.toggleAttribute("data-klar", nummer < steg);
+        }
+      });
+
+      knappTillbaka.hidden = steg === 1;
+      knappNasta.hidden = steg === SISTA_STEG;
+      knappBekrafta.hidden = steg !== SISTA_STEG;
+      knappNasta.disabled = !farGaVidare();
+
+      visaFel("");
+      uppdateraMobilrad();
+
+      /* Flytta fokus till stegets rubrik, så att den som använder tangentbord
+         eller skärmläsare hamnar rätt i stället för kvar på knappen. */
+      if (flyttaFokus) {
+        const rubrik = form.querySelector<HTMLElement>(`[data-steg="${steg}"] legend`);
+        if (rubrik) {
+          rubrik.setAttribute("tabindex", "-1");
+          rubrik.focus({ preventScroll: true });
+          rubrik.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }
+    };
+
+    const gaTillSteg = (nytt: number, alternativ = {}) => {
+      steg = Math.min(SISTA_STEG, Math.max(1, nytt));
+      if (steg === 2) ritaDagar();
+      ritaSteg(alternativ);
+    };
+
+    /* ------------------------------------------------- steg 1: tjänst */
+
+    /* Ett tryck på ett tjänstekort går direkt vidare till tidsvalet. Det
+       sparar ett tryck. Pilnavigering med tangentbord gör det inte, eftersom
+       markeringen då flyttas utan att något är valt. */
+    let valdMedPekdon = false;
+    qa<HTMLElement>('label:has(input[name="tjanst"])').forEach((etikett) => {
+      etikett.addEventListener("pointerdown", () => {
+        valdMedPekdon = true;
+      });
+    });
+
+    const valjTjanst = (id: string, { ochGaVidare = false } = {}) => {
+      const tjanst = tjanster.find((t) => t.id === id);
+      if (!tjanst) return;
+
+      val.tjanst = tjanst;
+      val.dag = null;
+      val.tid = null;
+
+      sattSammanfattning("tjanst", tjanst.namn);
+      sattSammanfattning("pris", kronor(tjanst.pris));
+      sattSammanfattning("tid", "Inte vald");
+
+      dagFonster = 0;
+      knappNasta.disabled = false;
+      uppdateraMobilrad();
+
+      if (ochGaVidare) gaTillSteg(2);
+    };
+
+    qa<HTMLInputElement>('input[name="tjanst"]').forEach((ruta) => {
+      ruta.addEventListener("change", () => {
+        const medPekdon = valdMedPekdon;
+        valdMedPekdon = false;
+        valjTjanst(ruta.value, { ochGaVidare: medPekdon });
+      });
+    });
+
+    /* ------------------------------------------- steg 2: dag och tid */
+
+    const rakndaDagar = () => {
+      if (!val.tjanst) return [];
+      const idag = new Date();
+      idag.setHours(0, 0, 0, 0);
+
+      return bokningsbaraDagar({
+        fran: idag,
+        antal: installningar.fonster,
+        schema,
+        langd: val.tjanst.langd,
+        intervall: installningar.intervall,
+        minFramforhallning: installningar.minFramforhallning,
+        nu: new Date(),
+      });
+    };
+
+    const ritaDagar = () => {
+      dagar = rakndaDagar();
+
+      if (dagar.length === 0) {
+        dagRuta.innerHTML = "";
+        manadstext.textContent = "";
+        tidsrubrik.hidden = true;
+        tidsbesked.textContent =
+          "Vi hittar inga tider just nu. Ring oss så hittar vi en tid tillsammans.";
+        return;
+      }
+
+      tidsrubrik.hidden = false;
+      const synliga = dagar.slice(dagFonster, dagFonster + DAGAR_I_VYN);
+
+      const forsta = nyckelTillDatum(synliga[0]);
+      const sista = nyckelTillDatum(synliga[synliga.length - 1]);
+      const manad = (d: Date) => d.toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
+      manadstext.textContent =
+        manad(forsta) === manad(sista) ? manad(forsta) : `${manad(forsta)} – ${manad(sista)}`;
+
+      dagRuta.innerHTML = synliga
+        .map((nyckel) => {
+          const d = nyckelTillDatum(nyckel);
+          const veckodag = d.toLocaleDateString("sv-SE", { weekday: "short" }).replace(".", "");
+          const manadskort = d.toLocaleDateString("sv-SE", { month: "short" }).replace(".", "");
+          const etikett = d.toLocaleDateString("sv-SE", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          });
+          return `
+            <button type="button" data-dag="${nyckel}" aria-label="${etikett}"
+              class="flex min-h-20 w-[4.25rem] shrink-0 snap-start flex-col items-center justify-center gap-0.5 rounded-xl border border-line px-1 py-2 transition-colors duration-300 hover:border-ink data-[vald]:border-ink data-[vald]:bg-ink data-[vald]:text-canvas">
+              <span class="text-[0.7rem] tracking-wide uppercase">${veckodag}</span>
+              <span class="text-lg leading-none font-semibold">${d.getDate()}</span>
+              <span class="text-[0.7rem] text-muted data-[vald]:text-canvas">${manadskort}</span>
+            </button>`;
+        })
+        .join("");
+
+      q<HTMLButtonElement>('[data-rulla="-1"]').disabled = dagFonster === 0;
+      q<HTMLButtonElement>('[data-rulla="1"]').disabled = dagFonster + DAGAR_I_VYN >= dagar.length;
+
+      /* Första lediga dagen väljs åt besökaren, så att tiderna syns direkt. */
+      const attValja = val.dag && synliga.includes(val.dag) ? val.dag : synliga[0];
+      valjDag(attValja);
+    };
+
+    const valjDag = (nyckel: string) => {
+      val.dag = nyckel;
+      val.tid = null;
+
+      dagRuta.querySelectorAll<HTMLElement>("[data-dag]").forEach((knapp) => {
+        const vald = knapp.dataset.dag === nyckel;
+        knapp.toggleAttribute("data-vald", vald);
+        knapp.setAttribute("aria-pressed", String(vald));
+        knapp.querySelector("span:last-child")?.toggleAttribute("data-vald", vald);
+      });
+
+      ritaTider();
+    };
+
+    const ritaTider = () => {
+      if (!val.tjanst || !val.dag) return;
+
+      const tider = ledigaTider({
+        datum: nyckelTillDatum(val.dag),
+        schema,
+        langd: val.tjanst.langd,
+        intervall: installningar.intervall,
+        minFramforhallning: installningar.minFramforhallning,
+        nu: new Date(),
+      });
+
+      sattSammanfattning("tid", "Inte vald");
+      knappNasta.disabled = true;
+      uppdateraMobilrad();
+
+      if (tider.length === 0) {
+        tidRuta.innerHTML = "";
+        tidsbesked.textContent = "Inga tider kvar den dagen. Välj en annan dag.";
+        return;
+      }
+
+      tidsbesked.textContent = "";
+      tidRuta.innerHTML = tider
+        .map(
+          (tid) => `
+        <button type="button" data-tid="${tid}" aria-pressed="false"
+          class="min-h-11 rounded-full border border-line px-5 text-sm font-semibold tabular-nums transition-colors duration-300 hover:border-ink data-[vald]:border-ink data-[vald]:bg-ink data-[vald]:text-canvas">
+          ${tid}
+        </button>`,
+        )
+        .join("");
+    };
+
+    dagRuta.addEventListener("click", (handelse) => {
+      const knapp = (handelse.target as HTMLElement).closest<HTMLElement>("[data-dag]");
+      if (!knapp) return;
+      valjDag(knapp.dataset.dag!);
+    });
+
+    tidRuta.addEventListener("click", (handelse) => {
+      const knapp = (handelse.target as HTMLElement).closest<HTMLElement>("[data-tid]");
+      if (!knapp || !val.dag) return;
+
+      tidRuta.querySelectorAll<HTMLElement>("[data-tid]").forEach((k) => {
+        k.removeAttribute("data-vald");
+        k.setAttribute("aria-pressed", "false");
+      });
+      knapp.setAttribute("data-vald", "");
+      knapp.setAttribute("aria-pressed", "true");
+
+      val.tid = knapp.dataset.tid!;
+      sattSammanfattning("tid", `${langtDatum(nyckelTillDatum(val.dag))} ${val.tid}`);
+      knappNasta.disabled = false;
+      visaFel("");
+
+      /* Ett tryck på en tid går direkt vidare till uppgifterna. */
+      gaTillSteg(3);
+    });
+
+    qa<HTMLButtonElement>("[data-rulla]").forEach((knapp) => {
+      knapp.addEventListener("click", () => {
+        dagFonster = Math.max(
+          0,
+          Math.min(dagar.length - 1, dagFonster + Number(knapp.dataset.rulla) * DAGAR_I_VYN),
+        );
+        ritaDagar();
+        dagRuta.scrollTo({ left: 0 });
+      });
+    });
+
+    /* ------------------------------------------------------ navigering */
+
+    knappNasta.addEventListener("click", () => {
+      if (!farGaVidare()) return;
+      gaTillSteg(steg + 1);
+    });
+
+    knappTillbaka.addEventListener("click", () => gaTillSteg(steg - 1));
+
+    /* ------------------------------------------------------- skickning */
+
+    const visaBekraftelse = (referens: string) => {
+      const datum = nyckelTillDatum(val.dag!);
+      const satt = (nyckel: string, text: string) => {
+        const el = bekraftelse.querySelector(`[data-kvitto="${nyckel}"]`);
+        if (el) el.textContent = text;
+      };
+
+      satt("tjanst", val.tjanst!.namn);
+      satt("tid", `${langtDatum(datum)} kl. ${val.tid}`);
+      satt("pris", kronor(val.tjanst!.pris));
+      satt("adress", salong.adress);
+      satt("referens", referens);
+
+      const text = bekraftelse.querySelector("[data-bekraftelsetext]");
+      if (text) {
+        text.textContent =
+          `Vi ses ${langtDatum(datum)} kl. ${val.tid}. ` +
+          `Kom gärna några minuter innan, så hinner vi prata igenom vad du vill ha.`;
+      }
+
+      form.hidden = true;
+      const stegrad = document.getElementById("stegrad");
+      if (stegrad) stegrad.hidden = true;
+      bekraftelse.hidden = false;
+
+      const rubrik = bekraftelse.querySelector("h2");
+      if (rubrik) {
+        rubrik.setAttribute("tabindex", "-1");
+        rubrik.focus({ preventScroll: true });
+      }
+      bekraftelse.scrollIntoView({ block: "start", behavior: "smooth" });
+    };
+
+    form.addEventListener("submit", async (handelse) => {
+      handelse.preventDefault();
+      visaFel("");
+
+      const namn = q<HTMLInputElement>("#namn").value.trim();
+      const telefon = q<HTMLInputElement>("#telefon").value.trim();
+
+      if (namn.length < 2) {
+        visaFel("Fyll i ditt namn.");
+        q<HTMLInputElement>("#namn").focus();
+        return;
+      }
+      /* Minst sex siffror – räcker för att fånga slarvfel utan att avvisa
+         nummer skrivna på något ovanligt sätt. */
+      if ((telefon.match(/\d/g) ?? []).length < 6) {
+        visaFel("Fyll i ett telefonnummer vi kan nå dig på.");
+        q<HTMLInputElement>("#telefon").focus();
+        return;
+      }
+      if (!val.tjanst || !val.dag || !val.tid) {
+        visaFel("Välj tjänst och tid först.");
+        return;
+      }
+
+      knappBekrafta.disabled = true;
+      q<HTMLElement>("[data-bekraftatext]").textContent = "Bokar…";
+
+      /* Bokningen skickas till salongen som SMS. Går det inte fram – för att
+         sajten inte har SMS påslaget, eller för att nätet strular – ska
+         besökaren ändå få sin bekräftelse. Tiden är bokad i båda fallen. */
+      let referens = bokningsreferens();
+      try {
+        const svar = await fetch("/api/boka", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            tjanst: val.tjanst.id,
+            datum: val.dag,
+            tid: val.tid,
+            namn,
+            telefon,
+            meddelande: q<HTMLTextAreaElement>("#meddelande").value.trim(),
+            webbplats: q<HTMLInputElement>("#webbplats").value,
+          }),
+        });
+        const svarsdata = await svar.json();
+        if (svar.ok && svarsdata.referens) referens = svarsdata.referens;
+      } catch {
+        /* Bekräftelsen visas ändå. */
+      }
+
+      visaBekraftelse(referens);
+    });
+
+    /* Kommer besökaren från ett tjänstekort är tjänsten redan vald, och då
+       börjar bokningen direkt på tidsvalet. Från startsidan till bekräftad
+       bokning blir det tre tryck. */
+    const onskadTjanst = new URLSearchParams(window.location.search).get("tjanst");
+    const forvald = onskadTjanst
+      ? form.querySelector<HTMLInputElement>(`input[name="tjanst"][value="${CSS.escape(onskadTjanst)}"]`)
+      : null;
+
+    if (forvald) {
+      forvald.checked = true;
+      valjTjanst(forvald.value);
+      gaTillSteg(2, { flyttaFokus: false });
+    } else {
+      ritaSteg({ flyttaFokus: false });
+    }
+  }
+</script>

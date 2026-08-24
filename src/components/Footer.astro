@@ -1,0 +1,143 @@
+---
+import { siteConfig } from "../config/site.config";
+import { navigation } from "../lib/navigation";
+import OpeningHours from "./OpeningHours.astro";
+import Icon from "./Icon.astro";
+
+const { contact, socials, logo, salonName, booking } = siteConfig;
+const year = new Date().getFullYear();
+
+/* Kanaler som saknar länk i konfigurationen tas bort automatiskt. */
+const socialLinks = [
+  { href: socials.instagram, label: "Instagram", icon: "instagram" as const },
+  { href: socials.facebook, label: "Facebook", icon: "facebook" as const },
+].flatMap((link) => (link.href ? [{ ...link, href: link.href }] : []));
+---
+
+<footer class="pa-morkt mt-auto bg-ink text-canvas">
+  <div class="container-page py-16 md:py-20">
+    <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+      <!-- Salongen -->
+      <div class="lg:col-span-4">
+        <div class="flex items-center gap-3">
+          <img
+            src={logo.onDark}
+            alt=""
+            aria-hidden="true"
+            width={logo.width}
+            height={logo.width}
+            class="size-11"
+          />
+          <span
+            style="font-family:var(--font-display)"
+            class="text-xl leading-none text-accent-light"
+          >
+            {salonName}
+          </span>
+        </div>
+
+        <p class="mt-6 max-w-sm text-[0.95rem] leading-relaxed text-canvas/70">
+          {siteConfig.description}
+        </p>
+
+        <!-- PLATSHÅLLARE: bekräfta med kund --> Adresserna till Instagram och Facebook är gissade.
+        {
+          socialLinks.length > 0 && (
+            <ul class="mt-8 flex gap-3">
+              {socialLinks.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${salonName} på ${link.label}`}
+                    class="flex size-12 items-center justify-center rounded-full border border-canvas/20 text-canvas/80 transition-colors duration-300 hover:border-accent-light hover:text-accent-light"
+                  >
+                    <Icon name={link.icon} size={19} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+
+      <!-- Öppettider -->
+      <div class="lg:col-span-3">
+        <h2 class="text-lg text-accent-light">Öppettider</h2>
+        <OpeningHours tone="light" class="mt-5" />
+      </div>
+
+      <!-- Kontakt -->
+      <div class="lg:col-span-3">
+        <h2 class="text-lg text-accent-light">Kontakt</h2>
+        <address class="mt-5 flex flex-col gap-2 text-[0.95rem] not-italic text-canvas/75">
+          <a
+            href={siteConfig.googleMapsLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex min-h-11 items-start gap-3 py-1 transition-colors duration-300 hover:text-accent-light"
+          >
+            <Icon name="pin" size={18} class="mt-0.5 shrink-0 text-accent-light" />
+            <span>
+              {contact.street}<br />
+              {contact.postalCode} {contact.city}
+            </span>
+          </a>
+          <a
+            href={`tel:${contact.phoneHref}`}
+            class="flex min-h-11 items-center gap-3 transition-colors duration-300 hover:text-accent-light"
+          >
+            <Icon name="phone" size={18} class="shrink-0 text-accent-light" />
+            {contact.phone}
+          </a>
+          {
+            contact.email && (
+              <a
+                href={`mailto:${contact.email}`}
+                class="flex min-h-11 items-center gap-3 break-all transition-colors duration-300 hover:text-accent-light"
+              >
+                <Icon name="mail" size={18} class="shrink-0 text-accent-light" />
+                {contact.email}
+              </a>
+            )
+          }
+        </address>
+      </div>
+
+      <!-- Sidor -->
+      <div class="lg:col-span-2">
+        <h2 class="text-lg text-accent-light">Sidor</h2>
+        <ul class="mt-3 flex flex-col text-[0.95rem]">
+          {
+            navigation.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="link-underline inline-flex min-h-11 items-center text-canvas/75 transition-colors duration-300 hover:text-canvas"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a
+              href="/boka/"
+              class="link-underline inline-flex min-h-11 items-center font-semibold text-accent-light transition-colors duration-300 hover:text-canvas"
+            >
+              {booking.ctaLabel}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="mt-14 flex flex-col gap-3 border-t border-canvas/12 pt-8 text-sm text-canvas/55 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>© {year} {salonName}</p>
+      {contact.orgnr && <p>Organisationsnummer {contact.orgnr}</p>}
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,177 @@
+---
+import { siteConfig } from "../config/site.config";
+import { weekdays, formatHours, isClosed } from "../lib/hours";
+
+interface Props {
+  /** "light" används på mörk bakgrund, till exempel i sidfoten. */
+  tone?: "dark" | "light";
+  /** Visar en liten markering som säger om salongen har öppet just nu. */
+  showStatus?: boolean;
+  class?: string;
+}
+
+const { tone = "dark", showStatus = false, class: className = "" } = Astro.props;
+
+const textColor = tone === "light" ? "text-canvas/75" : "text-muted";
+const strongColor = tone === "light" ? "text-canvas" : "text-ink";
+const lineColor = tone === "light" ? "border-canvas/12" : "border-line";
+
+/* Öppettiderna skickas med till webbläsaren så att markeringen
+   "Öppet nu" kan räknas ut i besökarens webbläsare. */
+const hoursData = weekdays.map((day) => ({
+  key: day.key,
+  open: siteConfig.openingHours[day.key].open,
+  close: siteConfig.openingHours[day.key].close,
+}));
+
+const today = new Date().getDay();
+---
+
+<div class={className}>
+  {
+    showStatus && (
+      <p
+        class="mb-5 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium"
+        data-oppetstatus
+        data-tider={JSON.stringify(hoursData)}
+        data-tidszon={siteConfig.contact.timezone}
+        hidden
+      >
+        <span class="size-2 rounded-full bg-accent" data-prick></span>
+        <span data-statustext />
+      </p>
+    )
+  }
+
+  <dl class="flex flex-col">
+    {
+      weekdays.map((day, index) => (
+        <div
+          class:list={[
+            "flex items-baseline justify-between gap-4 border-b py-2.5 last:border-0",
+            lineColor,
+          ]}
+        >
+          <dt
+            class:list={[
+              "text-[0.95rem]",
+              /* Dagens rad markeras diskret. Söndag är 0 i webbläsaren. */
+              index === (today + 6) % 7 ? `font-semibold ${strongColor}` : textColor,
+            ]}
+          >
+            {day.label}
+          </dt>
+          <dd
+            class:list={[
+              "text-[0.95rem] tabular-nums",
+              isClosed(day.key) ? textColor : strongColor,
+              index === (today + 6) % 7 ? "font-semibold" : "",
+            ]}
+          >
+            {formatHours(day.key)}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  {
+    siteConfig.openingHoursNote && (
+      <p class:list={["mt-4 text-sm leading-relaxed", textColor]}>
+        {siteConfig.openingHoursNote}
+      </p>
+    )
+  }
+</div>
+
+<script>
+  /* Räknar ut om salongen har öppet just nu, i salongens egen tidszon,
+     oavsett var besökaren befinner sig. */
+  type Tid = { key: string; open: string | null; close: string | null };
+
+  const veckodagar = [
+    "sondag",
+    "mandag",
+    "tisdag",
+    "onsdag",
+    "torsdag",
+    "fredag",
+    "lordag",
+  ];
+
+  const minuter = (tid: string) => {
+    const [t, m] = tid.split(":").map(Number);
+    return (t ?? 0) * 60 + (m ?? 0);
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-oppetstatus]").forEach((element) => {
+    const tider: Tid[] = JSON.parse(element.dataset.tider ?? "[]");
+    const text = element.querySelector<HTMLElement>("[data-statustext]");
+    const prick = element.querySelector<HTMLElement>("[data-prick]");
+    if (!text || !prick) return;
+
+    const format = new Intl.DateTimeFormat("en-GB", {
+      timeZone: element.dataset.tidszon || "Europe/Stockholm",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+
+    const delar = Object.fromEntries(
+      format.formatToParts(new Date()).map((del) => [del.type, del.value]),
+    );
+
+    const dagsindex = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(
+      delar.weekday ?? "",
+    );
+    if (dagsindex < 0) return;
+
+    const dag = tider.find((t) => t.key === veckodagar[dagsindex]);
+    const nu = Number(delar.hour) * 60 + Number(delar.minute);
+
+    const oppet = Boolean(
+      dag?.open && dag?.close && nu >= minuter(dag.open) && nu < minuter(dag.close),
+    );
+
+    if (oppet && dag?.close) {
+      text.textContent = `Öppet nu – stänger ${dag.close}`;
+      prick.classList.add("bg-accent");
+    } else {
+      /* Leta upp nästa dag som har öppet. */
+      let nasta: Tid | undefined;
+      let steg = dag?.open && dag?.close && nu < minuter(dag.open) ? 0 : 1;
+      for (; steg <= 7; steg++) {
+        const kandidat = tider.find(
+          (t) => t.key === veckodagar[(dagsindex + steg) % 7],
+        );
+        if (kandidat?.open) {
+          nasta = kandidat;
+          break;
+        }
+      }
+
+      const namn: Record<string, string> = {
+        mandag: "måndag",
+        tisdag: "tisdag",
+        onsdag: "onsdag",
+        torsdag: "torsdag",
+        fredag: "fredag",
+        lordag: "lördag",
+        sondag: "söndag",
+      };
+
+      if (nasta?.open) {
+        const nar =
+          steg === 0 ? `${nasta.open}` : steg === 1 ? `imorgon ${nasta.open}` : `${namn[nasta.key]} ${nasta.open}`;
+        text.textContent = `Stängt just nu – öppnar ${nar}`;
+      } else {
+        text.textContent = "Stängt just nu";
+      }
+      prick.classList.remove("bg-accent");
+      prick.classList.add("bg-muted");
+    }
+
+    element.hidden = false;
+  });
+</script>

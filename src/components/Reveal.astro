@@ -1,0 +1,19 @@
+---
+/**
+ * Låter innehållet glida in mjukt när det skrollas in i bild.
+ * Effekten stängs av automatiskt för besökare som valt minskad rörelse i sitt
+ * operativsystem, och innehållet visas alltid även om JavaScript inte körs.
+ */
+export interface Props {
+  /** Fördröjning i millisekunder – används för att låta element komma i följd. */
+  delay?: number;
+  as?: "div" | "section" | "article" | "li" | "figure" | "header";
+  class?: string;
+}
+
+const { delay = 0, as: Tag = "div", class: className = "" } = Astro.props;
+---
+
+<Tag data-reveal class={className} style={delay ? `--reveal-delay:${delay}ms` : undefined}>
+  <slot />
+</Tag>

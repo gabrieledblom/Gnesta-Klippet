@@ -1,0 +1,154 @@
+---
+import { siteConfig } from "../config/site.config";
+import { salonSchema, websiteSchema } from "../lib/schema";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/global.css";
+
+interface Props {
+  /** Sidans titel. Salongens namn läggs till automatiskt. */
+  title: string;
+  description: string;
+  /** Startsidan sätter denna till true och får titeln "Salong – titel". */
+  isHome?: boolean;
+  /** Sätts till true på sidor som inte ska hamna i sökresultat. */
+  noindex?: boolean;
+}
+
+const { title, description, isHome = false, noindex = false } = Astro.props;
+
+const { colors, salonName, locale } = siteConfig;
+
+const fullTitle = isHome ? `${salonName} – ${title}` : `${title} | ${salonName}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? siteConfig.url).href;
+const ogImage = new URL(siteConfig.seo.ogImage, Astro.site ?? siteConfig.url).href;
+
+/* Färgerna från konfigurationen skrivs in som CSS-variabler. Resten av sajten
+   läser bara dessa variabler, så en ändring slår igenom överallt. */
+const brandVariables = `:root{
+  --brand-primary:${colors.primary};
+  --brand-accent:${colors.accent};
+  --brand-accent-strong:${colors.accentStrong};
+  --brand-accent-on-dark:${colors.accentOnDark};
+  --brand-neutral:${colors.neutral};
+  --brand-surface:${colors.surface};
+  --brand-muted:${colors.muted};
+  --brand-line:${colors.line};
+  --font-heading:"Fraunces",Georgia,"Times New Roman",serif;
+  --font-body:"Manrope",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}`;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={siteConfig.favicon} type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <!-- Adressfältet på mobil färgas som sidhuvudet, så att sajten börjar
+         redan ovanför sidans egen yta. -->
+    <meta name="theme-color" content={colors.primary} />
+
+    <!-- Delning i sociala medier -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="sv_SE" />
+    <meta property="og:site_name" content={salonName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${salonName} – frisör i Gnesta`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- De två typsnitt som används mest hämtas direkt, så att texten aldrig
+         hinner ritas om. Övriga vikter laddas när de behövs. -->
+    <link
+      rel="preload"
+      href="/fonts/fraunces-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/manrope-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Färgerna från konfigurationsfilen -->
+    <style is:inline set:html={brandVariables}></style>
+
+    <!-- Markerar att JavaScript är påslaget, så att inglidningarna bara döljs
+         när de faktiskt kan animeras fram igen. -->
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
+
+    <!-- Strukturerad data för sökmotorer. Det är den här informationen Google
+         läser för att visa öppettider och karta direkt i sökresultatet. -->
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(salonSchema())}
+    />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(websiteSchema())}
+    />
+  </head>
+
+  <body class="flex min-h-svh flex-col">
+    <a
+      href="#innehall"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-canvas focus:px-5 focus:py-3 focus:font-semibold focus:text-ink"
+    >
+      Hoppa till innehållet
+    </a>
+
+    <Header />
+
+    <main id="innehall">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      /* Låter element glida in när de skrollas fram. Respekterar systemets
+         inställning för minskad rörelse, och innehållet visas alltid även om
+         skriptet inte hinner köras. */
+      const element = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      const minskadRorelse = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (minskadRorelse || !("IntersectionObserver" in window)) {
+        element.forEach((el) => el.classList.add("is-revealed"));
+      } else {
+        const observator = new IntersectionObserver(
+          (poster) => {
+            for (const post of poster) {
+              if (!post.isIntersecting) continue;
+              post.target.classList.add("is-revealed");
+              observator.unobserve(post.target);
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+        );
+
+        element.forEach((el) => observator.observe(el));
+      }
+    </script>
+  </body>
+</html>

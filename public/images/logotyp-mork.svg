@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Gnesta Klippet">
+  <!-- Märket för ljus bakgrund. Samma form, men på svart platta så att guldet
+       får den bakgrund det är gjort för. -->
+  <rect width="48" height="48" rx="11" fill="#141210"/>
+  <rect x="3.6" y="3.6" width="40.8" height="40.8" rx="8" fill="none" stroke="#E0BC6B" stroke-opacity="0.45" stroke-width="0.9"/>
+  <g fill="none" stroke="#E0BC6B" stroke-width="2.1" stroke-linecap="round">
+    <path d="M17 15V33"/>
+    <path d="m17 24.2 13.4-9.6"/>
+    <path d="m17 24.2 9.2 6.5"/>
+  </g>
+  <circle cx="28.8" cy="32.6" r="2.2" fill="none" stroke="#E0BC6B" stroke-width="1.6"/>
+</svg>

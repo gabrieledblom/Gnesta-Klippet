@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config/site.config";
+import PageHero from "../components/PageHero.astro";
+import GalleryGrid from "../components/GalleryGrid.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Button from "../components/Button.astro";
+
+const seo = siteConfig.seo.pages.galleri;
+const { gallery } = siteConfig.content;
+const { socials, booking } = siteConfig;
+---
+
+<BaseLayout title={seo.title} description={seo.description}>
+  <PageHero eyebrow={gallery.eyebrow} title={gallery.title} intro={gallery.intro}>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <Button href="/boka/" size="lg" icon="arrow">{booking.ctaLabel}</Button>
+      {
+        socials.instagram && (
+          <Button href={socials.instagram} variant="outline" size="lg" icon="instagram" external>
+            Fler bilder på Instagram
+          </Button>
+        )
+      }
+    </div>
+  </PageHero>
+
+  <div class="container-page py-14 md:py-20">
+    <GalleryGrid />
+  </div>
+
+  <CtaBand />
+</BaseLayout>

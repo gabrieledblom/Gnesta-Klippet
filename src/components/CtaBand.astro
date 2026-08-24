@@ -1,0 +1,44 @@
+---
+import { siteConfig } from "../config/site.config";
+import Button from "./Button.astro";
+import Reveal from "./Reveal.astro";
+
+const { ctaBand } = siteConfig.content;
+const { booking, contact } = siteConfig;
+---
+
+<!-- Den avslutande uppmaningen. Tredje och sista mörka ytan på sidan. -->
+<section class="pa-morkt relative overflow-hidden bg-ink text-canvas">
+  <!-- Egenritad form: samma öppna vinkel som i logotypens märke, i mycket
+       stor skala. Ger sektionen djup utan att ta uppmärksamhet. -->
+  <svg
+    class="pointer-events-none absolute -top-20 -right-20 h-[24rem] w-[24rem] text-accent-light/12 md:-top-28 md:-right-24 md:h-[30rem] md:w-[30rem]"
+    viewBox="0 0 400 400"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle cx="200" cy="200" r="198" stroke="currentColor" stroke-width="1.4"></circle>
+    <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <path d="M132 88v224"></path>
+      <path d="m132 200 168-120"></path>
+      <path d="m132 200 120 85"></path>
+    </g>
+    <circle cx="282" cy="312" r="26" stroke="currentColor" stroke-width="1.4"></circle>
+  </svg>
+
+  <div class="container-page relative py-20 md:py-24">
+    <Reveal class="flex max-w-2xl flex-col gap-5">
+      <h2 style="font-size:var(--text-h2)">{ctaBand.title}</h2>
+      <p class="text-lg leading-relaxed text-canvas/75">{ctaBand.text}</p>
+
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Button href="/boka/" variant="light" size="lg" icon="arrow">
+          {booking.ctaLabel}
+        </Button>
+        <Button href={`tel:${contact.phoneHref}`} variant="outlineLight" size="lg">
+          Ring {contact.phone}
+        </Button>
+      </div>
+    </Reveal>
+  </div>
+</section>

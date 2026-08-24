@@ -1,0 +1,167 @@
+---
+import { siteConfig } from "../config/site.config";
+import { navigation, isActive } from "../lib/navigation";
+import Icon from "./Icon.astro";
+
+const pathname = Astro.url.pathname;
+const { logo, salonName, booking, contact } = siteConfig;
+---
+
+<!-- Sidhuvudet är en av sajtens tre mörka ytor. Logotypen är guld på svart,
+     och får här samma bakgrund som den är ritad för. -->
+<header
+  id="sidhuvud"
+  class="pa-morkt sticky top-0 z-50 bg-ink text-canvas transition-shadow duration-300 data-[scrolled]:shadow-[0_1px_28px_rgba(20,18,16,0.28)]"
+>
+  <div class="container-page flex h-18 items-center justify-between gap-2 md:h-22 md:gap-4">
+    <!-- Logotyp -->
+    <a
+      href="/"
+      class="group flex min-h-12 shrink-0 items-center gap-2.5 md:gap-3"
+      aria-label={`${salonName} – till startsidan`}
+    >
+      <img
+        src={logo.onDark}
+        alt=""
+        aria-hidden="true"
+        width={logo.width}
+        height={logo.width}
+        class="size-9 shrink-0 transition-transform duration-500 group-hover:rotate-[-8deg] md:size-11"
+      />
+      <span
+        style="font-family:var(--font-display)"
+        class="hidden text-[0.98rem] leading-none tracking-[-0.01em] whitespace-nowrap text-accent-light min-[360px]:inline sm:text-[1.15rem] md:text-[1.3rem]"
+      >
+        {salonName}
+      </span>
+    </a>
+
+    <!-- Meny för större skärmar -->
+    <nav aria-label="Huvudmeny" class="hidden lg:block">
+      <ul class="flex items-center gap-8">
+        {
+          navigation.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href, pathname) ? "page" : undefined}
+                class:list={[
+                  "link-underline inline-flex min-h-11 items-center text-[0.95rem] font-medium transition-colors duration-300 hover:text-accent-light",
+                  isActive(item.href, pathname) ? "text-accent-light" : "text-canvas/80",
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+      <!-- Telefon ligger framme på mobil, där samtalet är ett tryck bort -->
+      <a
+        href={`tel:${contact.phoneHref}`}
+        class="hidden size-11 shrink-0 items-center justify-center rounded-full text-canvas transition-colors duration-300 hover:bg-canvas/10 min-[400px]:flex sm:size-12 lg:hidden"
+        aria-label={`Ring ${salonName} på ${contact.phone}`}
+      >
+        <Icon name="phone" size={20} />
+      </a>
+
+      <!-- Bokningsknappen ligger alltid framme -->
+      <a
+        href="/boka/"
+        class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-canvas px-4 py-2.5 text-[0.85rem] font-semibold whitespace-nowrap text-ink transition-colors duration-300 hover:bg-accent-light sm:min-h-12 sm:px-5 sm:text-[0.9rem] md:px-6 md:text-[0.95rem]"
+      >
+        {booking.ctaLabel}
+      </a>
+
+      <!-- Menyknapp för mobil -->
+      <button
+        type="button"
+        id="menyknapp"
+        class="flex size-11 shrink-0 items-center justify-center rounded-full text-canvas transition-colors duration-300 hover:bg-canvas/10 sm:size-12 lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobilmeny"
+        aria-label="Öppna menyn"
+      >
+        <Icon name="menu" size={22} class="[[aria-expanded=true]_&]:hidden" />
+        <Icon name="close" size={22} class="hidden [[aria-expanded=true]_&]:block" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Meny för mobil -->
+  <nav id="mobilmeny" aria-label="Meny" hidden class="border-t border-canvas/12 bg-ink lg:hidden">
+    <ul class="container-page flex flex-col py-2">
+      {
+        navigation.map((item) => (
+          <li class="border-b border-canvas/10 last:border-0">
+            <a
+              href={item.href}
+              aria-current={isActive(item.href, pathname) ? "page" : undefined}
+              class:list={[
+                "flex min-h-14 items-center justify-between py-3 text-lg transition-colors duration-200",
+                isActive(item.href, pathname) ? "text-accent-light" : "text-canvas",
+              ]}
+              style="font-family:var(--font-display)"
+            >
+              {item.label}
+              <Icon name="arrow" size={18} class="text-canvas/45" />
+            </a>
+          </li>
+        ))
+      }
+      <li class="border-t border-canvas/10 pt-2">
+        <a
+          href={`tel:${contact.phoneHref}`}
+          class="flex min-h-14 items-center gap-3 py-3 text-canvas/80 transition-colors duration-200 hover:text-accent-light"
+        >
+          <Icon name="phone" size={18} class="text-accent-light" />
+          {contact.phone}
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const header = document.getElementById("sidhuvud");
+  const knapp = document.getElementById("menyknapp");
+  const meny = document.getElementById("mobilmeny");
+
+  /* Diskret skugga under sidhuvudet så fort sidan skrollats. */
+  if (header) {
+    const uppdateraSkugga = () => {
+      if (window.scrollY > 8) header.setAttribute("data-scrolled", "");
+      else header.removeAttribute("data-scrolled");
+    };
+    uppdateraSkugga();
+    window.addEventListener("scroll", uppdateraSkugga, { passive: true });
+  }
+
+  /* Öppna och stäng menyn på mobil. */
+  if (knapp && meny) {
+    const sattLage = (oppen: boolean) => {
+      knapp.setAttribute("aria-expanded", String(oppen));
+      knapp.setAttribute("aria-label", oppen ? "Stäng menyn" : "Öppna menyn");
+      meny.hidden = !oppen;
+    };
+
+    knapp.addEventListener("click", () => {
+      sattLage(knapp.getAttribute("aria-expanded") !== "true");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && knapp.getAttribute("aria-expanded") === "true") {
+        sattLage(false);
+        knapp.focus();
+      }
+    });
+
+    /* Stäng menyn om skärmen blir bred nog för den vanliga menyn. */
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (event) => {
+      if (event.matches) sattLage(false);
+    });
+  }
+</script>

@@ -1,0 +1,145 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config/site.config";
+import { resolveImage } from "../lib/images";
+import PageHero from "../components/PageHero.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Button from "../components/Button.astro";
+import Reveal from "../components/Reveal.astro";
+import Divider from "../components/Divider.astro";
+import Icon from "../components/Icon.astro";
+
+const seo = siteConfig.seo.pages.omOss;
+const { about } = siteConfig.content;
+const { aboutImage, booking, contact } = siteConfig;
+
+/* Omdömet från Google som säger samma sak som sidan, fast med kundens ord.
+   Det står här i stället för en text om hur måna vi är om kvalitet. */
+const citat = siteConfig.testimonials[0];
+---
+
+<BaseLayout title={seo.title} description={seo.description}>
+  <PageHero eyebrow={about.eyebrow} title={about.title} />
+
+  <section class="container-page py-14 md:py-20">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-6">
+        <div class="flex flex-col gap-6 text-lg leading-relaxed text-muted">
+          {about.story.map((stycke, index) => <Reveal as="p" delay={index * 80}>{stycke}</Reveal>)}
+        </div>
+
+        <Reveal delay={220} class="mt-10 flex flex-wrap gap-3">
+          <Button href="/boka/" size="lg" icon="arrow">{booking.ctaLabel}</Button>
+          <Button href="/tjanster/" variant="outline" size="lg">Se priser</Button>
+        </Reveal>
+      </div>
+
+      <!-- PLATSHÅLLARE: bekräfta med kund --> Bilden är en platshållare, inte ett foto från salongen.
+      <Reveal delay=100 class="lg:col-span-6">
+        <div class="relative">
+          <div
+            class="pointer-events-none absolute -top-4 -right-4 hidden h-full w-full rounded-3xl border border-accent/40 md:block"
+            aria-hidden="true"
+          >
+          </div>
+          <div class="relative overflow-hidden rounded-3xl bg-line/40">
+            <Image
+              src={resolveImage(aboutImage.src)}
+              alt={aboutImage.alt}
+              width={1400}
+              height={1050}
+              widths={[600, 900, 1400]}
+              sizes="(min-width: 1024px) 46vw, 92vw"
+              loading="lazy"
+              decoding="async"
+              class="aspect-4/3 w-full object-cover"
+            />
+          </div>
+        </div>
+      </Reveal>
+    </div>
+  </section>
+
+  <Divider id="avdelare-om" class="container-page" />
+
+  <!-- Så arbetar vi -->
+  <section class="container-page py-20 md:py-24" aria-labelledby="arbetssatt-rubrik">
+    <Reveal>
+      <h2 id="arbetssatt-rubrik" style="font-size:var(--text-h2)" class="max-w-xl">
+        {about.valuesTitle}
+      </h2>
+    </Reveal>
+
+    <ul class="mt-12 grid gap-px overflow-hidden rounded-2xl bg-line md:grid-cols-3">
+      {
+        about.values.map((varde, index) => (
+          <Reveal as="li" delay={index * 100} class="flex flex-col gap-3 bg-surface p-8">
+            <Icon name="scissors" size={24} class="text-accent-strong" />
+            <h3 style="font-size:var(--text-h3)" class="mt-1">
+              {varde.title}
+            </h3>
+            <p class="leading-relaxed text-muted">{varde.text}</p>
+          </Reveal>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Ett riktigt omdöme från Google, satt som citat -->
+  <section class="border-y border-line bg-surface py-20 md:py-24" aria-label="Omdöme">
+    <div class="container-page">
+      <Reveal class="mx-auto flex max-w-3xl flex-col items-center gap-7 text-center">
+        <Icon name="quote" size={30} class="text-accent" />
+        <blockquote
+          style="font-family:var(--font-display);font-size:var(--text-h3)"
+          class="leading-snug text-balance"
+        >
+          {citat.quote}
+        </blockquote>
+        <figcaption class="text-sm">
+          <span class="font-semibold">{citat.author}</span>
+          <span class="text-muted"> · {citat.source}</span>
+        </figcaption>
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- Praktiskt: var vi ligger och hur man når oss -->
+  <section class="container-page py-16 md:py-20">
+    <div class="grid gap-8 sm:grid-cols-2">
+      <Reveal class="flex flex-col gap-3 rounded-2xl border border-line p-8">
+        <Icon name="pin" size={22} class="text-accent-strong" />
+        <h2 class="mt-1 text-lg font-semibold">Var vi ligger</h2>
+        <p class="leading-relaxed text-muted">
+          {contact.street}, {contact.postalCode} {contact.city}. Mitt i Gnesta.
+        </p>
+        <a
+          href={siteConfig.googleMapsLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link-underline mt-1 inline-flex min-h-11 items-center gap-2 self-start font-semibold text-accent-strong"
+        >
+          Visa vägbeskrivning
+          <Icon name="external" size={15} />
+        </a>
+      </Reveal>
+
+      <Reveal delay={90} class="flex flex-col gap-3 rounded-2xl border border-line p-8">
+        <Icon name="phone" size={22} class="text-accent-strong" />
+        <h2 class="mt-1 text-lg font-semibold">Hellre prata först?</h2>
+        <p class="leading-relaxed text-muted">
+          Ring under öppettid om du är osäker på vad du behöver boka, så reder vi ut det.
+        </p>
+        <a
+          href={`tel:${contact.phoneHref}`}
+          class="link-underline mt-1 inline-flex min-h-11 items-center gap-2 self-start font-semibold text-accent-strong"
+        >
+          {contact.phone}
+        </a>
+      </Reveal>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

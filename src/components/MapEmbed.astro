@@ -1,0 +1,19 @@
+---
+import { siteConfig } from "../config/site.config";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props;
+const { contact, salonName } = siteConfig;
+---
+
+<div class={`overflow-hidden rounded-2xl border border-line bg-surface ${className}`}>
+  <iframe
+    src={siteConfig.googleMapsEmbedUrl}
+    title={`Karta som visar var ${salonName} ligger, ${contact.street} i ${contact.city}`}
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    class="block h-full min-h-[22rem] w-full border-0"></iframe>
+</div>

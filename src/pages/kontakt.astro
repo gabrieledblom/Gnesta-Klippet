@@ -1,0 +1,126 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config/site.config";
+import PageHero from "../components/PageHero.astro";
+import OpeningHours from "../components/OpeningHours.astro";
+import MapEmbed from "../components/MapEmbed.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Reveal from "../components/Reveal.astro";
+import Button from "../components/Button.astro";
+import Icon from "../components/Icon.astro";
+
+const seo = siteConfig.seo.pages.kontakt;
+const { contact: text, labels } = siteConfig.content;
+const { contact, socials, salonName, booking } = siteConfig;
+
+const socialLinks = [
+  { href: socials.instagram, label: "Instagram", icon: "instagram" as const },
+  { href: socials.facebook, label: "Facebook", icon: "facebook" as const },
+].flatMap((link) => (link.href ? [{ ...link, href: link.href }] : []));
+---
+
+<BaseLayout title={seo.title} description={seo.description}>
+  <PageHero eyebrow={text.eyebrow} title={text.title} intro={text.intro} />
+
+  <section class="container-page py-14 md:py-20">
+    <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Uppgifter -->
+      <div class="flex flex-col gap-8 lg:col-span-5">
+        <Reveal>
+          <div class="rounded-2xl border border-line bg-surface p-8">
+            <h2 style="font-size:var(--text-h3)">{labels.addressTitle}</h2>
+            <address class="mt-5 flex flex-col gap-3 not-italic">
+              <a
+                href={siteConfig.googleMapsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex min-h-11 items-start gap-3 py-1 transition-colors duration-300 hover:text-accent-strong"
+              >
+                <Icon name="pin" size={20} class="mt-0.5 shrink-0 text-accent-strong" />
+                <span>
+                  {contact.street}<br />
+                  {contact.postalCode} {contact.city}
+                  <span class="mt-1 block text-sm text-muted group-hover:text-accent-strong">
+                    Visa vägbeskrivning
+                  </span>
+                </span>
+              </a>
+
+              <a
+                href={`tel:${contact.phoneHref}`}
+                class="flex min-h-11 items-center gap-3 transition-colors duration-300 hover:text-accent-strong"
+              >
+                <Icon name="phone" size={20} class="shrink-0 text-accent-strong" />
+                {contact.phone}
+              </a>
+
+              {
+                contact.email && (
+                  <a
+                    href={`mailto:${contact.email}`}
+                    class="flex min-h-11 items-center gap-3 break-all transition-colors duration-300 hover:text-accent-strong"
+                  >
+                    <Icon name="mail" size={20} class="shrink-0 text-accent-strong" />
+                    {contact.email}
+                  </a>
+                )
+              }
+            </address>
+
+            <!-- PLATSHÅLLARE: bekräfta med kund --> E-postadress och organisationsnummer saknas och döljs
+                 därför helt. Fyll i dem i src/config/site.config.ts.
+            <!-- All bokning sker via sajten eller telefon. Det finns inget
+                 formulär här, eftersom det inte finns någon inkorg att skicka
+                 det till. Se PLATSHALLARE.md. -->
+            <div class="mt-7 flex flex-wrap gap-3 border-t border-line pt-6">
+              <Button href="/boka/" icon="arrow">{booking.ctaLabel}</Button>
+              <Button href={`tel:${contact.phoneHref}`} variant="outline">
+                Ring oss
+              </Button>
+            </div>
+
+            {
+              socialLinks.length > 0 && (
+                <ul class="mt-7 flex gap-3 border-t border-line pt-6">
+                  {socialLinks.map((link) => (
+                    <li>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${salonName} på ${link.label}`}
+                        class="flex size-12 items-center justify-center rounded-full border border-line text-ink transition-colors duration-300 hover:border-accent hover:text-accent-strong"
+                      >
+                        <Icon name={link.icon} size={19} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
+
+            {
+              contact.orgnr && (
+                <p class="mt-6 text-sm text-muted">Organisationsnummer {contact.orgnr}</p>
+              )
+            }
+          </div>
+        </Reveal>
+
+        <Reveal delay={110} id="oppettider">
+          <div class="rounded-2xl border border-line bg-surface p-8">
+            <h2 style="font-size:var(--text-h3)">{labels.hoursTitle}</h2>
+            <OpeningHours showStatus class="mt-5" />
+          </div>
+        </Reveal>
+      </div>
+
+      <!-- Karta -->
+      <Reveal delay={70} class="lg:col-span-7">
+        <MapEmbed class="h-full min-h-[26rem]" />
+      </Reveal>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

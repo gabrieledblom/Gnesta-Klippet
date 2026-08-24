@@ -1,0 +1,33 @@
+---
+import Reveal from "./Reveal.astro";
+
+export interface Props {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  align?: "left" | "center";
+  tone?: "dark" | "light";
+  as?: "h1" | "h2";
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  intro,
+  align = "left",
+  tone = "dark",
+  as: Tag = "h2",
+  class: className = "",
+} = Astro.props;
+
+const alignment = align === "center" ? "text-center mx-auto items-center" : "text-left";
+const introColor = tone === "light" ? "text-canvas/75" : "text-muted";
+const eyebrowColor = tone === "light" ? "text-accent-light" : "";
+---
+
+<Reveal class={`flex flex-col gap-4 max-w-2xl ${alignment} ${className}`}>
+  {eyebrow && <p class:list={["eyebrow", eyebrowColor]}>{eyebrow}</p>}
+  <Tag style="font-size:var(--text-h2)">{title}</Tag>
+  {intro && <p class:list={["text-lg leading-relaxed", introColor]}>{intro}</p>}
+</Reveal>

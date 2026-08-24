@@ -1,0 +1,97 @@
+---
+/**
+ * Egenritade ikoner. Sajten använder inga externa ikonbibliotek – varje
+ * form är ritad för den här mallen och ärver textfärgen omkring sig.
+ */
+export type IconName =
+  | "arrow"
+  | "phone"
+  | "mail"
+  | "pin"
+  | "clock"
+  | "scissors"
+  | "check"
+  | "quote"
+  | "menu"
+  | "close"
+  | "external"
+  | "instagram"
+  | "facebook";
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 24, class: className = "" } = Astro.props;
+
+/** Ikoner ritade med linjer. */
+const stroked: Partial<Record<IconName, string[]>> = {
+  arrow: ["M3.5 12h15.5", "M13 5.5 19.5 12 13 18.5"],
+  phone: [
+    "M4.6 3.8h3.1l1.5 3.9-2.1 1.5a12.7 12.7 0 0 0 7.7 7.7l1.5-2.1 3.9 1.5v3.1a1.6 1.6 0 0 1-1.8 1.6C10 20.1 3.9 14 3 5.6a1.6 1.6 0 0 1 1.6-1.8Z",
+  ],
+  mail: ["M3.25 5.75h17.5v12.5H3.25z", "m3.75 6.5 8.25 6.25L20.25 6.5"],
+  pin: [
+    "M12 21.2c4.3-4.4 6.5-7.8 6.5-10.4a6.5 6.5 0 1 0-13 0c0 2.6 2.2 6 6.5 10.4Z",
+    "M12 13.1a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2Z",
+  ],
+  clock: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", "M12 6.9V12l3.4 2.2"],
+  scissors: [
+    "M6.9 5 17 16.4",
+    "M17.1 5 7 16.4",
+    "M5.9 21.1a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z",
+    "M18.1 21.1a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z",
+  ],
+  check: ["m4.8 12.4 4.7 4.7L19.2 7.4"],
+  menu: ["M3.5 7h17", "M3.5 12h17", "M3.5 17h17"],
+  close: ["m5.8 5.8 12.4 12.4", "M18.2 5.8 5.8 18.2"],
+  external: [
+    "M13.75 4.25h6v6",
+    "m19.75 4.25-8.5 8.5",
+    "M18 13.5v5.75a.75.75 0 0 1-.75.75H4.75a.75.75 0 0 1-.75-.75V6.75A.75.75 0 0 1 4.75 6h5.75",
+  ],
+  instagram: [
+    "M7.6 3.75h8.8a3.85 3.85 0 0 1 3.85 3.85v8.8a3.85 3.85 0 0 1-3.85 3.85H7.6a3.85 3.85 0 0 1-3.85-3.85V7.6A3.85 3.85 0 0 1 7.6 3.75Z",
+    "M12 16.1a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Z",
+    "M16.85 7.4h.01",
+  ],
+};
+
+/** Ikoner ritade som fyllda ytor. */
+const filled: Partial<Record<IconName, string[]>> = {
+  quote: [
+    "M4.4 18.4V13c0-3.4 1.9-5.9 5.3-7.3l.8 1.9c-1.9.9-2.9 2.1-3 3.7h2.8v7.1H4.4Zm9.1 0V13c0-3.4 1.9-5.9 5.3-7.3l.8 1.9c-1.9.9-2.9 2.1-3 3.7h2.8v7.1h-5.9Z",
+  ],
+  facebook: [
+    "M14.9 21v-7.6h2.6l.5-3.2h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.6V3.7A20.9 20.9 0 0 0 16 3.5c-2.6 0-4.4 1.6-4.4 4.4v2.3H8.9v3.2h2.7V21h3.3Z",
+  ],
+};
+
+const strokePaths = stroked[name] ?? [];
+const fillPaths = filled[name] ?? [];
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+  class={className}
+>
+  {
+    strokePaths.map((d) => (
+      <path
+        d={d}
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    ))
+  }
+  {fillPaths.map((d) => <path d={d} fill="currentColor" />)}
+</svg>

@@ -1,0 +1,30 @@
+# Beroenden
+node_modules/
+
+# Byggresultat
+dist/
+.astro/
+
+# Miljövariabler
+.env
+.env.production
+
+# Systemfiler
+.DS_Store
+Thumbs.db
+
+# Loggar
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Miljövariabler
+.env
+.env.local
+.vercel/
+
+# Byggda tester
+.test-build/
+
+# Vercels byggresultat
+.vercel/output/

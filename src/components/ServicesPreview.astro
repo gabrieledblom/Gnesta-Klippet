@@ -1,0 +1,71 @@
+---
+import { siteConfig } from "../config/site.config";
+import { formatPrice, formatDuration } from "../lib/format";
+import { allaTjanster } from "../lib/tjanster";
+import SectionHeading from "./SectionHeading.astro";
+import Reveal from "./Reveal.astro";
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+
+/* Tjänsterna som är markerade med featured: true i konfigurationen. */
+const utvalda = allaTjanster().filter((tjanst) => tjanst.featured);
+const { servicesPreview } = siteConfig.content;
+---
+
+<section class="container-page py-20 md:py-28" aria-labelledby="tjanster-rubrik">
+  <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+    <SectionHeading
+      eyebrow={servicesPreview.eyebrow}
+      title={servicesPreview.title}
+      intro={servicesPreview.intro}
+    />
+    <Reveal delay={120} class="shrink-0">
+      <Button href="/tjanster/" variant="outline" icon="arrow">
+        {servicesPreview.ctaLabel}
+      </Button>
+    </Reveal>
+  </div>
+
+  <!-- PLATSHÅLLARE: bekräfta med kund --> Priser och tidsåtgång är inte bekräftade.
+  <!-- Varje kort går direkt till bokningen med tjänsten redan vald. Det är
+       genvägen som gör att en bokning tar tre tryck från startsidan. -->
+  <ul class="mt-14 grid gap-px overflow-hidden rounded-2xl bg-line sm:grid-cols-2 lg:grid-cols-4">
+    {
+      utvalda.map((tjanst, index) => (
+        <Reveal as="li" delay={index * 90} class="group bg-canvas">
+          <a
+            href={`/boka/?tjanst=${tjanst.id}`}
+            class="flex h-full flex-col gap-4 bg-surface p-7 transition-colors duration-400 hover:bg-canvas focus-visible:bg-canvas"
+          >
+            <p class="eyebrow">{tjanst.category}</p>
+
+            <h3 style="font-size:var(--text-h3)" class="text-balance">
+              {tjanst.name}
+            </h3>
+
+            <p class="flex-1 text-[0.95rem] leading-relaxed text-muted">{tjanst.description}</p>
+
+            <div class="mt-2 flex items-center justify-between border-t border-line pt-4">
+              <span class="text-sm text-muted">{formatDuration(tjanst.duration)}</span>
+              <span
+                style="font-family:var(--font-display)"
+                class="text-xl text-ink transition-colors duration-300 group-hover:text-accent-strong"
+              >
+                {formatPrice(tjanst.price)}
+              </span>
+            </div>
+
+            <span class="flex items-center gap-2 text-sm font-semibold text-accent-strong">
+              {siteConfig.booking.ctaLabel}
+              <Icon
+                name="arrow"
+                size={16}
+                class="transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </span>
+          </a>
+        </Reveal>
+      ))
+    }
+  </ul>
+</section>

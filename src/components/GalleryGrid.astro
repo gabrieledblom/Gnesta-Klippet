@@ -1,0 +1,39 @@
+---
+import { Image } from "astro:assets";
+import { siteConfig } from "../config/site.config";
+import { resolveImage } from "../lib/images";
+import Reveal from "./Reveal.astro";
+---
+
+<!-- PLATSHÅLLARE: bekräfta med kund --> Samtliga bilder i galleriet är platshållare, inte foton från salongen.
+<ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+  {
+    siteConfig.gallery.map((image, index) => (
+      <Reveal
+        as="li"
+        delay={(index % 4) * 80}
+        class:list={[
+          "group overflow-hidden rounded-xl bg-line/50",
+          /* Var femte bild tar dubbel bredd så rutnätet får en egen rytm
+             i stället för att se ut som ett kalkylark. */
+          index % 5 === 0 ? "col-span-2 lg:col-span-2" : "",
+        ]}
+      >
+        <Image
+          src={resolveImage(image.src)}
+          alt={image.alt}
+          width={1000}
+          height={1250}
+          widths={[400, 700, 1000]}
+          sizes="(min-width: 1024px) 25vw, 50vw"
+          loading="lazy"
+          decoding="async"
+          class:list={[
+            "w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]",
+            index % 5 === 0 ? "aspect-4/3" : "aspect-4/5",
+          ]}
+        />
+      </Reveal>
+    ))
+  }
+</ul>

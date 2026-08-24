@@ -1,0 +1,27 @@
+---
+/**
+ * Egenritad avdelare: en tunn linje som tonar ut mot kanterna med en liten
+ * romb i mitten. Ger luft mellan sektioner utan att ta uppmärksamhet.
+ */
+interface Props {
+  class?: string;
+  id?: string;
+}
+
+const { class: className = "", id = "avdelare" } = Astro.props;
+---
+
+<div class={`flex justify-center text-accent ${className}`} aria-hidden="true">
+  <svg width="220" height="12" viewBox="0 0 220 12" fill="none">
+    <defs>
+      <linearGradient id={id} x1="0" x2="220" gradientUnits="userSpaceOnUse">
+        <stop stop-color="currentColor" stop-opacity="0" />
+        <stop offset="0.5" stop-color="currentColor" stop-opacity="0.6" />
+        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path d="M0 6h96" stroke={`url(#${id})`} stroke-width="1" />
+    <path d="M124 6h96" stroke={`url(#${id})`} stroke-width="1" />
+    <path d="M110 1.8 114.2 6 110 10.2 105.8 6Z" fill="currentColor" fill-opacity="0.7" />
+  </svg>
+</div>

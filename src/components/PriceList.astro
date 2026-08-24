@@ -1,0 +1,88 @@
+---
+import { siteConfig } from "../config/site.config";
+import { formatPrice, formatDuration, slugify } from "../lib/format";
+import { tjansterPerKategori } from "../lib/tjanster";
+import Reveal from "./Reveal.astro";
+import Icon from "./Icon.astro";
+
+/* Tjänsterna grupperade per kategori, i konfigurationens ordning. */
+const kategorier = tjansterPerKategori();
+---
+
+<!-- PLATSHÅLLARE: bekräfta med kund --> Samtliga priser och tider i prislistan är gissningar.
+<div class="flex flex-col gap-16 md:gap-20">
+  {
+    kategorier.map((kategori, kategoriIndex) => (
+      <section aria-labelledby={`kategori-${slugify(kategori.namn)}`}>
+        <Reveal class="flex items-baseline gap-5">
+          <h2
+            id={`kategori-${slugify(kategori.namn)}`}
+            style="font-size:var(--text-h2)"
+            class="shrink-0"
+          >
+            {kategori.namn}
+          </h2>
+          <span class="h-px flex-1 bg-line" aria-hidden="true" />
+          <span class="shrink-0 text-sm text-muted tabular-nums">
+            {String(kategoriIndex + 1).padStart(2, "0")}
+          </span>
+        </Reveal>
+
+        <ul class="mt-8 flex flex-col">
+          {kategori.tjanster.map((service, index) => (
+            <Reveal
+              as="li"
+              delay={index * 70}
+              class="group border-b border-line last:border-0"
+            >
+              <div class="flex flex-col gap-4 py-7 sm:flex-row sm:items-start sm:gap-10">
+                <div class="flex-1">
+                  <h3 class="flex flex-wrap items-center gap-3 text-lg font-semibold">
+                    <span style="font-family:var(--font-display)" class="text-xl font-normal">
+                      {service.name}
+                    </span>
+                    {service.featured && (
+                      <span class="rounded-full bg-accent/12 px-3 py-1 text-xs font-semibold tracking-wide text-accent-strong">
+                        Populär
+                      </span>
+                    )}
+                  </h3>
+                  <p class="mt-2 max-w-xl text-[0.95rem] leading-relaxed text-muted">
+                    {service.description}
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between gap-6 sm:flex-col sm:items-end sm:justify-start sm:gap-2">
+                  <div class="text-right">
+                    <p
+                      style="font-family:var(--font-display)"
+                      class="text-2xl leading-none whitespace-nowrap"
+                    >
+                      {formatPrice(service.price)}
+                    </p>
+                    <p class="mt-1.5 text-sm whitespace-nowrap text-muted">
+                      {formatDuration(service.duration)}
+                    </p>
+                  </div>
+
+                  <a
+                    href={`/boka/?tjanst=${service.id}`}
+                    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-semibold text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-canvas"
+                    aria-label={`${siteConfig.booking.ctaLabel} för ${service.name}`}
+                  >
+                    {siteConfig.booking.ctaLabel}
+                    <Icon
+                      name="arrow"
+                      size={15}
+                      class="transition-transform duration-300 group-hover:translate-x-0.5"
+                    />
+                  </a>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

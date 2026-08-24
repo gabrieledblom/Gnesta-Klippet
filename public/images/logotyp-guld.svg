@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Gnesta Klippet">
+  <!-- Märket för mörk bakgrund: sidhuvud, sidfot och avslutande sektion.
+       Formen är ett K där den övre diagonalen går ut i en saxklinga och den
+       nedre slutar i saxens öga. Ritad för Gnesta Klippet – inte hämtad
+       från något ikonbibliotek. -->
+  <circle cx="24" cy="24" r="22.2" fill="none" stroke="#E0BC6B" stroke-opacity="0.4" stroke-width="1"/>
+  <g fill="none" stroke="#E0BC6B" stroke-width="2.1" stroke-linecap="round">
+    <path d="M16.6 13.6V34.4"/>
+    <path d="m16.6 24.4 15.6-11.2"/>
+    <path d="m16.6 24.4 11.1 7.9"/>
+  </g>
+  <circle cx="30.5" cy="34.4" r="2.4" fill="none" stroke="#E0BC6B" stroke-width="1.7"/>
+</svg>

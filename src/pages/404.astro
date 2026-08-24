@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config/site.config";
+import Button from "../components/Button.astro";
+
+const seo = siteConfig.seo.pages.ejHittad;
+const { contact, booking } = siteConfig;
+---
+
+<BaseLayout title={seo.title} description={seo.description} noindex>
+  <section class="container-page flex flex-col items-start py-24 md:py-32">
+    <p class="eyebrow">404</p>
+    <h1 style="font-size:var(--text-h1)" class="mt-5 max-w-2xl">
+      Den här sidan finns inte
+    </h1>
+    <p class="mt-6 max-w-lg text-lg leading-relaxed text-muted">
+      Länken kan vara gammal, eller så har adressen blivit fel någonstans på vägen.
+      Gå till startsidan, eller boka din tid direkt.
+    </p>
+
+    <div class="mt-9 flex flex-wrap gap-3">
+      <Button href="/boka/" size="lg" icon="arrow">{booking.ctaLabel}</Button>
+      <Button href="/" variant="outline" size="lg">Till startsidan</Button>
+      <Button href={`tel:${contact.phoneHref}`} variant="outline" size="lg">
+        Ring {contact.phone}
+      </Button>
+    </div>
+  </section>
+</BaseLayout>

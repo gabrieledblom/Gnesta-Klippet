@@ -1,0 +1,68 @@
+---
+import Icon from "./Icon.astro";
+import type { IconName } from "./Icon.astro";
+
+interface Props {
+  href?: string;
+  variant?: "primary" | "outline" | "light" | "outlineLight";
+  size?: "md" | "lg";
+  icon?: IconName;
+  /** Öppnar länken i ny flik och lägger till nödvändiga rel-attribut. */
+  external?: boolean;
+  class?: string;
+  ariaLabel?: string;
+  type?: "button" | "submit";
+}
+
+const {
+  href,
+  variant = "primary",
+  size = "md",
+  icon,
+  external = false,
+  class: className = "",
+  ariaLabel,
+  type = "button",
+} = Astro.props;
+
+/* Alla varianter är minst 48 px höga så att de går att träffa säkert på mobil. */
+const base =
+  "group inline-flex items-center justify-center gap-2.5 rounded-full font-sans font-semibold " +
+  "transition-all duration-300 min-h-12 active:translate-y-px";
+
+const variants = {
+  primary: "bg-ink text-canvas hover:bg-accent-strong",
+  outline: "border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-canvas",
+  light: "bg-canvas text-ink hover:bg-accent-light",
+  outlineLight:
+    "border border-canvas/30 text-canvas hover:border-canvas hover:bg-canvas hover:text-ink",
+} as const;
+
+const sizes = {
+  md: "px-6 py-3 text-[0.95rem]",
+  lg: "px-8 py-4 text-base",
+} as const;
+
+const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
+const iconClass = "transition-transform duration-300 group-hover:translate-x-1";
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class={classes}
+      aria-label={ariaLabel}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+    >
+      <slot />
+      {icon && <Icon name={icon} size={18} class={iconClass} />}
+    </a>
+  ) : (
+    <button type={type} class={classes} aria-label={ariaLabel}>
+      <slot />
+      {icon && <Icon name={icon} size={18} class={iconClass} />}
+    </button>
+  )
+}

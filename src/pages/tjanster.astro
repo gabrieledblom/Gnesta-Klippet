@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config/site.config";
+import PageHero from "../components/PageHero.astro";
+import PriceList from "../components/PriceList.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Button from "../components/Button.astro";
+import Reveal from "../components/Reveal.astro";
+import Divider from "../components/Divider.astro";
+
+const seo = siteConfig.seo.pages.tjanster;
+const { services } = siteConfig.content;
+const { booking, contact } = siteConfig;
+---
+
+<BaseLayout title={seo.title} description={seo.description}>
+  <PageHero eyebrow={services.eyebrow} title={services.title} intro={services.intro}>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <Button href="/boka/" size="lg" icon="arrow">{booking.ctaLabel}</Button>
+      <Button href={`tel:${contact.phoneHref}`} variant="outline" size="lg">
+        Ring {contact.phone}
+      </Button>
+    </div>
+  </PageHero>
+
+  <Divider id="avdelare-tjanster" class="container-page mt-16" />
+
+  <div class="container-page py-16 md:py-20">
+    <PriceList />
+  </div>
+
+  <!-- Praktisk information som annars hamnar i telefonsamtal -->
+  <section class="border-t border-line bg-surface py-16">
+    <div class="container-page grid gap-8 md:grid-cols-3">
+      {
+        services.info.map((punkt, index) => (
+          <Reveal delay={index * 90} class="flex flex-col gap-2">
+            <h2 class="text-lg font-semibold">{punkt.title}</h2>
+            <p class="text-[0.95rem] leading-relaxed text-muted">{punkt.text}</p>
+          </Reveal>
+        ))
+      }
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
